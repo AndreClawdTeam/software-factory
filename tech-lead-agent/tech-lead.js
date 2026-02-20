@@ -131,25 +131,44 @@ ${issuesList}
 
 ### Tarefa 1: Planejar sprints
 
-Analise as issues acima e defina:
-- Quais issues são dependentes de outras (devem rodar sequencialmente)
-- Quais podem rodar em paralelo (sem dependências entre si)
-- Agrupe em Sprint 1 (fundação), Sprint 2 (features paralelas), Sprint 3 (finalização)
+Analise as issues acima e decida autonomamente o número de sprints necessários com base no tamanho e complexidade do projeto:
 
-Regras de sprint:
-- Sprint 1: sempre sequencial, fundação (setup/scaffolding, database/schema, auth)
-- Sprint 2: paralelo quando possível (features independentes entre si)
-- Sprint 3: docs, devops, finalização — geralmente sequential
+**Guia de dimensionamento (use como referência, não como regra rígida):**
+- Projeto pequeno (≤ 8 issues): 2 sprints
+- Projeto médio (9–16 issues): 3 sprints
+- Projeto grande (17–25 issues): 4 sprints
+- Projeto muito grande (26+ issues): 5 ou mais sprints
+
+**Princípios de organização dos sprints:**
+- Sprint 1: sempre sequencial — scaffolding, banco de dados, autenticação e setup inicial
+- Sprints intermediários: features do produto — maximize paralelismo entre issues independentes
+- Último sprint: polish, DevOps, documentação, testes de integração e deploy — geralmente sequencial
+
+**Para cada issue, defina:**
+- Em qual sprint pertence
+- Se é sequencial (depende de outra) ou parallel (pode rodar independente)
+- Quais issues a bloqueiam (se houver)
 
 ### Tarefa 2: Atualizar labels nas issues
 
 Para cada issue, use a ferramenta exec para adicionar as labels corretas.
-Primeiro, garanta que as labels existam no repo:
+Primeiro, crie apenas as labels dos sprints que você realmente vai usar (com base na decisão da Tarefa 1):
 
 \`\`\`bash
-gh label create "sprint-1" --repo ${REPO} --color "0075ca" --description "Sprint 1 — fundação" 2>/dev/null || true
-gh label create "sprint-2" --repo ${REPO} --color "e4e669" --description "Sprint 2 — features" 2>/dev/null || true
-gh label create "sprint-3" --repo ${REPO} --color "d93f0b" --description "Sprint 3 — finalização" 2>/dev/null || true
+# Crie apenas as labels dos sprints que você realmente vai usar.
+# Exemplo: se você decidiu 4 sprints, crie sprint-1 até sprint-4.
+# Use as cores progressivas abaixo conforme o número de sprints:
+#   Sprint 1: 0075ca (azul escuro)
+#   Sprint 2: e4e669 (amarelo)
+#   Sprint 3: d93f0b (laranja)
+#   Sprint 4: 8b5cf6 (roxo)
+#   Sprint 5+: 6366f1 (índigo)
+gh label create "sprint-N" --repo ${REPO} --color "HEXCOLOR" --description "Sprint N — descrição" 2>/dev/null || true
+\`\`\`
+
+Também crie as labels de modo e bloqueio:
+
+\`\`\`bash
 gh label create "sequential" --repo ${REPO} --color "1d76db" --description "Execução sequencial obrigatória" 2>/dev/null || true
 gh label create "parallel" --repo ${REPO} --color "0e8a16" --description "Pode rodar em paralelo" 2>/dev/null || true
 gh label create "blocked" --repo ${REPO} --color "b60205" --description "Bloqueada por outra issue" 2>/dev/null || true
@@ -249,9 +268,11 @@ Como criar um novo módulo: template de repository, service, controller, routes.
 - Versionamento: /api/v1/...
 
 **8. Sprint Plan**
-Tabela com todas as issues:
+Tabela com TODAS as issues organizadas nos sprints que você definiu:
 | Sprint | Issue | Título | Modo | Estimativa | Dependências |
 |--------|-------|--------|------|------------|--------------|
+
+O número de sprints na tabela deve refletir exatamente a decisão tomada na Tarefa 1.
 
 **9. Variáveis de Ambiente**
 Todas as env vars com descrição, exemplo de valor, e se são obrigatórias.
@@ -281,13 +302,12 @@ git -C ${TMP_DIR} push
 
 ### Tarefa 6: Notificar André
 
-Após commitar, envie uma notificação via Telegram com o resumo do sprint plan.
-Substitua os valores reais de N:
+Após commitar, envie uma notificação via Telegram resumindo o plano de sprints que você criou. A mensagem deve listar cada sprint (Sprint 1, Sprint 2, ... Sprint N — quantos você tiver definido) com o número de issues e o modo (sequential/parallel). Não use um template fixo — escreva com base no plano real que você montou.
 
 \`\`\`bash
 curl -s -X POST "https://api.telegram.org/bot${TELEGRAM_TOKEN}/sendMessage" \\
   -H "Content-Type: application/json" \\
-  -d '{"chat_id":"${TELEGRAM_CHAT_ID}","text":"🏗 *Tech Lead — ${repoName} planejado!*\\n\\nSprint 1 (sequential): <N> issues\\nSprint 2 (parallel): <N> issues\\nSprint 3: <N> issues\\n\\nCLAUDE.md atualizado com arquitetura técnica completa.\\n\\nhttps://github.com/${REPO}/blob/main/CLAUDE.md\\n\\nPróximo: Dev Agent!","parse_mode":"Markdown"}'
+  -d '{"chat_id":"${TELEGRAM_CHAT_ID}","text":"<MONTE O TEXTO AQUI COM OS SPRINTS REAIS — liste cada sprint com número de issues e modo>","parse_mode":"Markdown"}'
 \`\`\`
 
 ## Ao terminar, responda com:
